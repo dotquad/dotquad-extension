@@ -2,6 +2,7 @@ import { createClient } from "@dotquad/net";
 import type { Lookup } from "@dotquad/net";
 import { browser } from "wxt/browser";
 import { createCache, GRADE_TTL_MS, LOOKUP_TTL_MS } from "./cache";
+import { proLookup } from "./native";
 import { getSettings } from "./settings";
 import type { DnsName, LinkCheck, Report, Whois } from "./types";
 
@@ -22,8 +23,9 @@ async function client() {
 
 export const api = {
   me: () => cached("me", LOOKUP_TTL_MS, async () => (await client()).me()),
+  // In Safari with Dotquad Pro, the app looks it up with privacy detection.
   ip: (ip: string): Promise<Lookup> =>
-    cached(`ip:${ip}`, LOOKUP_TTL_MS, async () => (await client()).ip(ip)),
+    cached(`ip:${ip}`, LOOKUP_TTL_MS, async () => (await proLookup(ip)) ?? (await client()).ip(ip)),
   dns: (name: string) =>
     cached(
       `dns:${name}`,

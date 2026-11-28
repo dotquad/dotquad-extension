@@ -11,16 +11,19 @@ import { siteDomain } from "../lib/site";
  * anything on its own except that last one, which is off until the user turns it on.
  */
 export default defineBackground(() => {
+  // Safari on iPhone and iPad has no right-click menus.
+  const menus = browser.contextMenus as typeof browser.contextMenus | undefined;
   browser.runtime.onInstalled.addListener(() => {
-    browser.contextMenus.create({ id: "link", title: "Is this link safe?", contexts: ["link"] });
-    browser.contextMenus.create({
+    if (!menus) return;
+    menus.create({ id: "link", title: "Is this link safe?", contexts: ["link"] });
+    menus.create({
       id: "lookup",
       title: "Look up “%s” on Dotquad",
       contexts: ["selection"],
     });
   });
 
-  browser.contextMenus.onClicked.addListener((info, tab) => {
+  menus?.onClicked.addListener((info, tab) => {
     // Open the panel first: browsers allow it only while handling the click.
     openPanel(tab?.windowId);
     const request =
@@ -40,7 +43,10 @@ export default defineBackground(() => {
 });
 
 function openPanel(windowId: number | undefined) {
-  if (import.meta.env.FIREFOX) {
+  if (import.meta.env.SAFARI) {
+    // Safari has no side panel: the same page opens in a tab.
+    void browser.tabs.create({ url: browser.runtime.getURL("/sidepanel.html") });
+  } else if (import.meta.env.FIREFOX) {
     (browser as unknown as { sidebarAction: { open(): Promise<void> } }).sidebarAction.open();
   } else if (windowId !== undefined) {
     void browser.sidePanel.open({ windowId });

@@ -48,6 +48,8 @@ npm test               # unit tests
 
 Code changes rebuild and reload it while `npm run dev` runs. For a one-off build instead, `npm run build` and load `.output/chrome-mv3`.
 
+**Safari** gets this extension inside the Dotquad Apple app, which isn't public. `npm run build:safari` writes `.output/safari-mv3`, which the app copies in. Safari has no side panel, so right-click results open in a tab, and iPhone and iPad Safari have no right-click menus. With Dotquad Pro, the app answers the extension's address lookups with privacy detection (`lib/native.ts`).
+
 **Load it in Firefox** if it doesn't open by itself: `about:debugging#/runtime/this-firefox`, **Load Temporary Add-on**, and choose `.output/firefox-mv3-dev/manifest.json`.
 
 ## Release
@@ -57,7 +59,7 @@ Code changes rebuild and reload it while `npm run dev` runs. For a one-off build
 3. The tag runs [release.yml](.github/workflows/release.yml): checks, tests, then a GitHub release with the Chrome, Firefox and sources zips.
 4. Upload those zips to the stores by hand, using [store/listing.md](store/listing.md).
 
-Built with [WXT](https://wxt.dev), Vue 3 and TypeScript, on [`@dotquad/net`](https://github.com/dotquad/net) (API client, query detection, subnet math) and [`@dotquad/tokens`](https://github.com/dotquad/tokens) (colors, type and icons). Safari gets the extension inside the Dotquad Apple app.
+Built with [WXT](https://wxt.dev), Vue 3 and TypeScript, on [`@dotquad/net`](https://github.com/dotquad/net) (API client, query detection, subnet math) and [`@dotquad/tokens`](https://github.com/dotquad/tokens) (colors, type and icons). Safari gets the extension inside the Dotquad Apple app (see Develop).
 
 ## License
 

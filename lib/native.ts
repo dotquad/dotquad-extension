@@ -1,0 +1,27 @@
+import type { Lookup } from "@dotquad/net";
+import { browser } from "wxt/browser";
+
+/**
+ * Safari only: the Dotquad app the extension ships in. Its native handler checks Dotquad Pro
+ * through the App Store and, with Pro, looks addresses up with privacy detection. The
+ * extension never sees the purchase; it gets an answer or null. Every other browser, and
+ * Safari without Pro, uses the free routes.
+ */
+type NativeReply = { ok: true; lookup: Lookup } | { ok: false; reason: string };
+
+// Safari sends native messages to the containing app whatever the ID says.
+const APP_ID = "app.dotquad.Dotquad";
+
+export async function proLookup(ip: string): Promise<Lookup | null> {
+  if (!import.meta.env.SAFARI) return null;
+  try {
+    const reply = (await browser.runtime.sendNativeMessage(APP_ID, {
+      kind: "ip",
+      ip,
+    })) as NativeReply | undefined;
+    return reply?.ok ? reply.lookup : null;
+  } catch {
+    // No app handler (an old app version) or the app couldn't answer: the free lookup still works.
+    return null;
+  }
+}

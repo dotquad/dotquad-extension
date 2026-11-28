@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Safari: a build for the Dotquad Apple app (`npm run build:safari`), which ships it on Mac, iPhone and iPad. Right-click results open in a tab, since Safari has no side panel, and iPhone and iPad Safari have no right-click menus. With Dotquad Pro in the app, lookups add privacy detection.
+
 ## [0.1.2] - 2026-11-27
 
 ### Changed
