@@ -1,6 +1,7 @@
 import { defineConfig } from "wxt";
 
-// Manifest V3 for Chrome and Edge, and the Firefox build, from one codebase.
+// Manifest V3 for Chrome and Edge, Firefox and Safari, from one codebase. Safari's build goes
+// into the Dotquad Apple app (dotquad/apple), which ships it on Mac, iPhone and iPad.
 // No content scripts and no <all_urls>: the API host is the only site it can reach.
 export default defineConfig({
   modules: ["@wxt-dev/module-vue"],
@@ -15,6 +16,11 @@ export default defineConfig({
       manifest.optional_permissions = manifest.optional_permissions?.filter(
         (p) => !required.has(p),
       );
+      // Safari has no side panel: its page opens in a tab instead (background.ts).
+      if (_wxt.config.browser === "safari") {
+        delete manifest.side_panel;
+        manifest.permissions = manifest.permissions?.filter((p) => p !== "sidePanel");
+      }
     },
   },
   manifest: ({ browser }) => ({
@@ -26,7 +32,8 @@ export default defineConfig({
       "activeTab",
       "contextMenus",
       "storage",
-      ...(browser === "firefox" ? [] : ["sidePanel"]),
+      // The side panel (not in Firefox or Safari), and Safari's line to the Apple app.
+      ...(browser === "firefox" ? [] : browser === "safari" ? ["nativeMessaging"] : ["sidePanel"]),
     ],
     // Only for "Grade on the icon", asked for when it's turned on.
     optional_permissions: ["tabs"],
@@ -37,6 +44,9 @@ export default defineConfig({
           browser_specific_settings: {
             gecko: {
               id: "extension@dotquad.app",
+              // Firefox 140 (the 140 ESR too) is the first to show the data consent below at
+              // install. Older versions would need a consent screen of our own.
+              strict_min_version: "140.0",
               // What leaves the browser, as addons.mozilla.org asks: the domains you grade and
               // the links you check (and, only with "Grade on the icon", every site you open).
               data_collection_permissions: { required: ["browsingActivity"] },

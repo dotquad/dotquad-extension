@@ -1,8 +1,8 @@
 {
   "name": "dotquad-extension",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
-  "description": "Dotquad for Chrome, Edge and Firefox: grade the site you're on, check links before you click them, look up any IP or domain, and see your own IP and VPN status.",
+  "description": "Dotquad for Chrome, Edge, Firefox and Safari: grade the site you're on, check links before you click them, look up any IP or domain, and see your own IP and VPN status.",
   "license": "SEE LICENSE IN LICENSE",
   "author": "BinaryNoir Studios",
   "repository": {
@@ -16,6 +16,7 @@
     "dev:firefox": "wxt -b firefox",
     "build": "wxt build",
     "build:firefox": "wxt build -b firefox",
+    "build:safari": "wxt build -b safari",
     "zip": "wxt zip",
     "zip:firefox": "wxt zip -b firefox",
     "postinstall": "wxt prepare",
