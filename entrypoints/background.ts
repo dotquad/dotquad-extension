@@ -4,11 +4,14 @@ import { browser } from "wxt/browser";
 import { defineBackground } from "wxt/utils/define-background";
 import { api } from "../lib/api";
 import { getSettings } from "../lib/settings";
+import { appStatus, vpnDropped } from "../lib/native";
 import { siteDomain } from "../lib/site";
 
 /**
  * Right-click menus, the side panel, and the opt-in "Grade on the icon". Nothing here sends
- * anything on its own except that last one, which is off until the user turns it on.
+ * anything on its own except that last one, which is off until the user turns it on. In Safari
+ * on the Mac with Pro, the icon also warns when the app sees the VPN drop; that asks the app
+ * on this device, never the network.
  */
 export default defineBackground(() => {
   // Safari on iPhone and iPad has no right-click menus.
@@ -34,11 +37,15 @@ export default defineBackground(() => {
   });
 
   browser.tabs.onUpdated.addListener((tabId, change, tab) => {
-    if (change.status === "complete") void gradeTab(tabId, tab.url);
+    if (change.status === "complete") {
+      void gradeTab(tabId, tab.url);
+      void vpnBadge();
+    }
   });
   browser.tabs.onActivated.addListener(async ({ tabId }) => {
     const tab = await browser.tabs.get(tabId).catch(() => null);
     if (tab) void gradeTab(tabId, tab.url);
+    void vpnBadge();
   });
 });
 
@@ -51,6 +58,22 @@ function openPanel(windowId: number | undefined) {
   } else if (windowId !== undefined) {
     void browser.sidePanel.open({ windowId });
   }
+}
+
+/**
+ * Safari: "VPN" on the icon, for every tab, while the VPN is off after dropping. A tab's grade
+ * letter, set per tab, still shows on its own tab.
+ */
+async function vpnBadge() {
+  if (!import.meta.env.SAFARI) return;
+  const status = await appStatus();
+  const dropped = vpnDropped(status);
+  await browser.action.setBadgeText({ text: dropped ? "VPN" : "" }).catch(() => {});
+  await browser.action
+    .setTitle({ title: dropped ? "Dotquad: your VPN disconnected" : "Dotquad" })
+    .catch(() => {});
+  if (dropped)
+    await browser.action.setBadgeBackgroundColor({ color: BADGE_COLORS.flag }).catch(() => {});
 }
 
 const BADGE_COLORS = {

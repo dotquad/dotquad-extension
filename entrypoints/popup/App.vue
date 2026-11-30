@@ -7,6 +7,7 @@ import GradeBadge from "../../components/GradeBadge.vue";
 import { api } from "../../lib/api";
 import { links } from "../../lib/links";
 import { errorMessage } from "../../lib/messages";
+import { appStatus, vpnDropped, watchCertificate, type AppStatus } from "../../lib/native";
 import { placeName, siteDomain } from "../../lib/site";
 import type { Report } from "../../lib/types";
 
@@ -22,6 +23,17 @@ const report = ref<Load<Report>>({ status: "idle" });
 /** "Hosted by …": the network and country of the first address the domain resolves to. */
 const host = ref<{ ip: string; org: string | null; place: string | null } | null>(null);
 const copied = ref(false);
+/** Safari on the Mac with Pro: the app's network watch. Null everywhere else. */
+const status = ref<AppStatus | null>(null);
+const dropTime = computed(() =>
+  vpnDropped(status.value)
+    ? new Date(status.value.vpnDroppedAt).toLocaleTimeString([], {
+        hour: "numeric",
+        minute: "2-digit",
+      })
+    : null,
+);
+const watch = ref<"idle" | "adding" | "added" | "failed">("idle");
 
 const SHORT: Record<string, string> = {
   web: "HTTPS",
@@ -42,6 +54,7 @@ onMounted(async () => {
   // activeTab: the current tab's address is readable only because the user opened the popup.
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
   domain.value = siteDomain(tab?.url);
+  void appStatus().then((s) => (status.value = s));
   try {
     me.value = { status: "ok", data: await api.me() };
   } catch (err) {
@@ -78,11 +91,21 @@ async function grade() {
   }
 }
 
+async function watchSite() {
+  if (!domain.value || watch.value === "adding") return;
+  watch.value = "adding";
+  watch.value = (await watchCertificate(domain.value)) ? "added" : "failed";
+}
+
 const openSettings = () => browser.runtime.openOptionsPage();
 </script>
 
 <template>
   <main>
+    <p v-if="dropTime" class="vpn-drop" role="alert">
+      <strong>Your VPN disconnected at {{ dropTime }}.</strong> Your traffic now leaves from your
+      own network's address.
+    </p>
     <section class="block" aria-labelledby="me-h">
       <h1 id="me-h" class="label">Your IP</h1>
       <p v-if="me.status === 'loading'" class="quiet">Looking up your address…</p>
@@ -125,6 +148,24 @@ const openSettings = () => browser.runtime.openOptionsPage();
         <a v-if="report.status === 'ok'" :href="links.report(domain)" target="_blank" class="more"
           >Full report on dotquad.app →</a
         >
+        <!-- Safari on the Mac with Pro: the app's certificate expiry watch. -->
+        <p v-if="status" class="watch">
+          <button
+            v-if="watch !== 'added'"
+            type="button"
+            class="link-btn"
+            :disabled="watch === 'adding'"
+            @click="watchSite"
+          >
+            Watch this certificate
+          </button>
+          <span v-else class="quiet"
+            >Watching. Dotquad warns you 14 and 3 days before it expires.</span
+          >
+          <span v-if="watch === 'failed'" class="error" role="alert">
+            Couldn't add it. Open the Dotquad app and try again.</span
+          >
+        </p>
       </template>
       <p v-else class="quiet">Open a website to grade it.</p>
     </section>
@@ -183,6 +224,18 @@ main {
   justify-content: space-between;
   align-items: center;
   padding: 10px 16px;
+}
+.vpn-drop {
+  margin: 0;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--flag-tint);
+  color: var(--flag);
+  font-size: 13px;
+}
+.watch {
+  margin: 10px 0 0;
+  font-size: 13px;
 }
 .link-btn {
   border: 0;

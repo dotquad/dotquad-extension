@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createCache, GRADE_TTL_MS, LOOKUP_TTL_MS } from "../lib/cache";
 import { links } from "../lib/links";
 import { errorMessage } from "../lib/messages";
+import { vpnDropped } from "../lib/native";
 import { classify } from "../lib/selection";
 import { placeName, siteDomain } from "../lib/site";
 
@@ -105,5 +106,14 @@ describe("links", () => {
     expect(links.report("github.com")).toBe("https://dotquad.app/check/github.com?ref=extension");
     expect(links.ip("8.8.8.8")).toBe("https://dotquad.app/?ip=8.8.8.8&ref=extension");
     expect(links.privacy()).toBe("https://dotquad.app/privacy/?ref=extension#extension");
+  });
+});
+
+describe("vpnDropped", () => {
+  it("warns only while the VPN is off after dropping", () => {
+    expect(vpnDropped(null)).toBe(false);
+    expect(vpnDropped({ vpnOn: true, vpnDroppedAt: null })).toBe(false);
+    expect(vpnDropped({ vpnOn: false, vpnDroppedAt: null })).toBe(false);
+    expect(vpnDropped({ vpnOn: false, vpnDroppedAt: 1_796_000_000_000 })).toBe(true);
   });
 });
