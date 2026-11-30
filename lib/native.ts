@@ -10,7 +10,7 @@ import { browser } from "wxt/browser";
 type NativeReply = { ok: true; lookup: Lookup } | { ok: false; reason: string };
 
 // Safari sends native messages to the containing app whatever the ID says.
-const APP_ID = "app.dotquad.Dotquad";
+const APP_ID = "app.dotquad.DotquadNet";
 
 export async function proLookup(ip: string): Promise<Lookup | null> {
   if (!import.meta.env.SAFARI) return null;
