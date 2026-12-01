@@ -244,6 +244,8 @@ For later versions, say what changed, in the words of the changelog.
 
 ## Firefox Add-ons
 
+Live since December 1, 2026: https://addons.mozilla.org/firefox/addon/dotquad/
+
 Submit in the [Developer Hub](https://addons.mozilla.org/developers/), following Mozilla's [submission guide](https://extensionworkshop.com/documentation/publish/submitting-an-add-on/). Signing is usually quick. A person may review it before or after it goes live.
 
 ### Account (once, before the first submission)
