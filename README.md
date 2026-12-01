@@ -2,7 +2,7 @@
 
 Grade the site you're on, check links before you click them, look up any IP address or domain, and see your own IP and VPN status. Results link to the full tools on [dotquad.app](https://dotquad.app).
 
-Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/dotquad/angndblbiakjggdcibejljiidgcnekmj). Edge Add-ons and Firefox Add-ons are coming soon.
+Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/dotquad/angndblbiakjggdcibejljiidgcnekmj) or [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/dotquad/). Edge Add-ons is coming soon.
 
 ## What it does
 
