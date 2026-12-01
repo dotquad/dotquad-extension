@@ -25,8 +25,12 @@ export default defineConfig({
   },
   manifest: ({ browser }) => ({
     name: "Dotquad",
+    // Safari caps the description at 112 characters (App Store Connect rejects the app
+    // otherwise); the other stores take this one, which is their listing's summary too.
     description:
-      "Grade the site you're on, check links before you click them, look up any IP or domain, and see your IP and VPN status.",
+      browser === "safari"
+        ? "Grade the site you're on, check links before you click, look up any IP or domain, see your IP and VPN status."
+        : "Grade the site you're on, check links before you click them, look up any IP or domain, and see your IP and VPN status.",
     homepage_url: "https://dotquad.app/?ref=extension",
     permissions: [
       "activeTab",
