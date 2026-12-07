@@ -40,7 +40,7 @@
     "@wxt-dev/module-vue": "^1.0.3",
     "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-vue": "^10.12.1",
+    "eslint-plugin-vue": "^10.13.0",
     "jiti": "^2.7.0",
     "prettier": "^3.10.1",
     "typescript": "^6.0.3",
