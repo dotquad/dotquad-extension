@@ -62,4 +62,11 @@ export interface Whois {
   registrar: { name: string } | null;
   dates: { registered: string | null; expires: string | null };
   network: { range: string } | null;
+  /** For a domain: how old it is, rated as in the link check. Missing from older servers. */
+  age?: {
+    days: number;
+    level: "danger" | "warning" | "good";
+    title: string;
+    detail: string;
+  } | null;
 }

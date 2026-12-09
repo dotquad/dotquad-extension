@@ -160,6 +160,12 @@ onUnmounted(() => browser.storage.onChanged.removeListener(onChange));
     <section v-else-if="view.status === 'domain'">
       <p class="label">Domain</p>
       <h1 class="mono">{{ view.name }}</h1>
+      <ul v-if="view.whois?.age && view.whois.age.level !== 'good'" class="signals">
+        <li :class="view.whois.age.level">
+          <strong>{{ view.whois.age.title }}</strong>
+          <span class="quiet">{{ view.whois.age.detail }}</span>
+        </li>
+      </ul>
       <dl v-if="view.dns" class="rows">
         <div v-if="view.dns.records.A.length">
           <dt>IPv4</dt>

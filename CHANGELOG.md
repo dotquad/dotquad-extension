@@ -7,6 +7,7 @@
 - Safari: a build for the Dotquad Apple app (`npm run build:safari`), which ships it on Mac, iPhone and iPad. Right-click results open in a tab, since Safari has no side panel, and iPhone and iPad Safari have no right-click menus. With Dotquad Pro in the app, lookups add privacy detection.
 - Safari: a shorter description (109 characters), since App Store Connect rejects one over 112. The other browsers keep theirs.
 - Safari on the Mac, with Dotquad Pro: "VPN" on the icon and a notice in the popup when the app sees your VPN drop, and **Watch this certificate** to add the site to the app's certificate expiry watch.
+- "Look up on Dotquad" on a domain warns when the domain is under six months old, as "Is this link safe?" already does.
 
 ## [0.1.2] - 2026-11-27
 
