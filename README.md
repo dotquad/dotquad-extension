@@ -51,6 +51,8 @@ Code changes rebuild and reload it while `npm run dev` runs. For a one-off build
 
 **Safari** gets this extension inside the Dotquad Apple app, which isn't public. `npm run build:safari` writes `.output/safari-mv3`, which the app copies in. Safari has no side panel, so right-click results open in a tab, and iPhone and iPad Safari have no right-click menus. With Dotquad Pro, the app answers the extension's address lookups with privacy detection (`lib/native.ts`).
 
+**Dotquad Passport** ships a second, smaller edition of the same code in Safari: `npm run build:passport` writes `.output/safari-mv3-passport`. It keeps to safety, in plain words: what sites see (your IP, where it appears to be, your internet provider, and whether a VPN is on, which Passport reads on the device), how well the site you're on is protected, and "Is this link safe?". It has no lookups, API key or Pro features. `lib/edition.ts` says which edition a build is.
+
 **Load it in Firefox** if it doesn't open by itself: `about:debugging#/runtime/this-firefox`, **Load Temporary Add-on**, and choose `.output/firefox-mv3-dev/manifest.json`.
 
 ## Release

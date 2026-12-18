@@ -16,6 +16,9 @@ export default defineConfig({
       manifest.optional_permissions = manifest.optional_permissions?.filter(
         (p) => !required.has(p),
       );
+      // The popup's <title> sets the toolbar button's name, so Passport's edition renames it here.
+      if (_wxt.config.mode === "passport" && manifest.action)
+        manifest.action.default_title = "Dotquad Passport";
       // Safari has no side panel: its page opens in a tab instead (background.ts).
       if (_wxt.config.browser === "safari") {
         delete manifest.side_panel;
@@ -23,15 +26,21 @@ export default defineConfig({
       }
     },
   },
-  manifest: ({ browser }) => ({
-    name: "Dotquad",
+  // `--mode passport` builds Dotquad Passport's edition, for Safari only (lib/edition.ts).
+  manifest: ({ browser, mode }) => ({
+    name: mode === "passport" ? "Dotquad Passport" : "Dotquad",
     // Safari caps the description at 112 characters (App Store Connect rejects the app
     // otherwise); the other stores take this one, which is their listing's summary too.
     description:
-      browser === "safari"
-        ? "Grade the site you're on, check links before you click, look up any IP or domain, see your IP and VPN status."
-        : "Grade the site you're on, check links before you click them, look up any IP or domain, and see your IP and VPN status.",
-    homepage_url: "https://dotquad.app/?ref=extension",
+      mode === "passport"
+        ? "See if your VPN is on, check a link before you open it, and see how well a site is protected."
+        : browser === "safari"
+          ? "Grade the site you're on, check links before you click, look up any IP or domain, see your IP and VPN status."
+          : "Grade the site you're on, check links before you click them, look up any IP or domain, and see your IP and VPN status.",
+    homepage_url:
+      mode === "passport"
+        ? "https://dotquad.app/?ref=passport-extension"
+        : "https://dotquad.app/?ref=extension",
     permissions: [
       "activeTab",
       "contextMenus",

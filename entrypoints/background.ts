@@ -5,6 +5,7 @@ import { defineBackground } from "wxt/utils/define-background";
 import { api } from "../lib/api";
 import { getSettings } from "../lib/settings";
 import { appStatus, vpnDropped } from "../lib/native";
+import { PASSPORT } from "../lib/edition";
 import { siteDomain } from "../lib/site";
 
 /**
@@ -24,6 +25,8 @@ export default defineBackground(() => {
       contexts: ["link"],
       targetUrlPatterns: ["http://*/*", "https://*/*"],
     });
+    // Passport's edition keeps to "Is this link safe?".
+    if (PASSPORT) return;
     menus.create({
       id: "email",
       title: "Is this email address safe?",
@@ -79,7 +82,8 @@ function openPanel(windowId: number | undefined) {
  * letter, set per tab, still shows on its own tab.
  */
 async function vpnBadge() {
-  if (!import.meta.env.SAFARI) return;
+  // Passport's edition has no VPN-drop alert (a Net Pro feature on the Mac).
+  if (!import.meta.env.SAFARI || PASSPORT) return;
   const status = await appStatus();
   const dropped = vpnDropped(status);
   await browser.action.setBadgeText({ text: dropped ? "VPN" : "" }).catch(() => {});

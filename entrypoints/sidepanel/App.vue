@@ -5,6 +5,7 @@ import { onMounted, onUnmounted, ref } from "vue";
 import { browser } from "wxt/browser";
 import AddressSummary from "../../components/AddressSummary.vue";
 import { api } from "../../lib/api";
+import { PASSPORT } from "../../lib/edition";
 import { links } from "../../lib/links";
 import { errorMessage } from "../../lib/messages";
 import { assessEmail, isKnownDomain, mailFrom, type EmailResult, type Mail } from "../../lib/email";
@@ -148,7 +149,14 @@ onUnmounted(() => browser.storage.onChanged.removeListener(onChange));
 
 <template>
   <main aria-live="polite">
-    <section v-if="view.status === 'empty'">
+    <section v-if="view.status === 'empty' && PASSPORT">
+      <h1>Dotquad Passport</h1>
+      <p class="quiet">
+        Before you open a link you're not sure about, right-click it and choose "Is this link
+        safe?", or paste it into Passport in Safari's toolbar.
+      </p>
+    </section>
+    <section v-else-if="view.status === 'empty'">
       <h1>Dotquad</h1>
       <p class="quiet">
         Right-click a link and choose "Is this link safe?", or select an IP address, domain, ASN,
