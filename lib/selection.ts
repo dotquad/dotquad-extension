@@ -1,16 +1,21 @@
 import { detect } from "@dotquad/net";
+import { parseAddress } from "./email";
 
 export type Selection =
   | { kind: "ip"; value: string }
   | { kind: "domain"; value: string }
   | { kind: "asn"; value: number }
-  | { kind: "cidr"; value: string };
+  | { kind: "cidr"; value: string }
+  | { kind: "email"; value: string };
 
 /**
  * What a right-clicked selection is. Trims spaces, quotes and trailing punctuation, and
- * takes the host from a pasted URL. Null when it isn't something Dotquad can look up.
+ * takes the host from a pasted URL. An email address (or a mailto: link) is checked for signs
+ * of a scam. Null when it isn't something Dotquad can look up.
  */
 export function classify(text: string): Selection | null {
+  const email = parseAddress(text);
+  if (email) return { kind: "email", value: `${email.local}@${email.domain}` };
   let v = text.trim().replace(/^["'(<[]+|[">)\]'.,;:!?]+$/g, "");
   if (/^https?:\/\//i.test(v)) {
     try {

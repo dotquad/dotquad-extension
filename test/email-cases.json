@@ -1,0 +1,94 @@
+{
+  "note": "Shared by the extension (test/email.test.ts) and the Apple app (DotquadKitTests/EmailAddressCheckTests.swift). Each case: the text, then the level and signal ids with the mail answer and age given. level is ok, caution or risky; null means it isn't an address.",
+  "cases": [
+    { "text": "jane@gmail.com", "mail": "accepts", "level": "ok", "signals": [] },
+    {
+      "text": "Jane Doe <jane@example.org>",
+      "mail": "accepts",
+      "ageDays": 9000,
+      "level": "ok",
+      "signals": []
+    },
+    {
+      "text": "mailto:jane@example.org?subject=Hi",
+      "mail": "accepts",
+      "level": "ok",
+      "signals": []
+    },
+    { "text": "not an address", "level": null },
+    { "text": "jane@localhost", "level": null },
+    { "text": "jane..doe@example.org", "level": null },
+    {
+      "text": "temp123@mailinator.com",
+      "mail": "accepts",
+      "level": "risky",
+      "signals": ["disposable"]
+    },
+    { "text": "x@yopmail.com", "mail": "accepts", "level": "risky", "signals": ["disposable"] },
+    { "text": "jane@gmial.com", "mail": "accepts", "level": "risky", "signals": ["lookalike"] },
+    { "text": "service@paypa1.com", "mail": "accepts", "level": "risky", "signals": ["lookalike"] },
+    {
+      "text": "billing@rnicrosoft.com",
+      "mail": "accepts",
+      "level": "risky",
+      "signals": ["lookalike"]
+    },
+    { "text": "jane@gmail.co", "mail": "accepts", "level": "risky", "signals": ["lookalike"] },
+    {
+      "text": "help@paypal-security.com",
+      "mail": "accepts",
+      "level": "risky",
+      "signals": ["brand-domain"]
+    },
+    { "text": "orders@applebees.com", "mail": "accepts", "level": "ok", "signals": [] },
+    {
+      "text": "hello@apple-orchard-farm.com",
+      "mail": "accepts",
+      "level": "caution",
+      "signals": ["brand-domain"]
+    },
+    {
+      "text": "paypal.support@gmail.com",
+      "mail": "accepts",
+      "level": "risky",
+      "signals": ["brand-free-mail"]
+    },
+    {
+      "text": "billing.team@outlook.com",
+      "mail": "accepts",
+      "level": "caution",
+      "signals": ["staff-free-mail"]
+    },
+    { "text": "jane@xn--pple-43d.com", "mail": "accepts", "level": "caution", "signals": ["idn"] },
+    { "text": "deals@shop-now.xyz", "mail": "accepts", "level": "caution", "signals": ["tld"] },
+    {
+      "text": "jane@nowhere-at-all-12345.com",
+      "mail": "noSuchDomain",
+      "level": "risky",
+      "signals": ["no-domain"]
+    },
+    { "text": "jane@example.com", "mail": "refuses", "level": "risky", "signals": ["no-mail"] },
+    { "text": "jane@quiet.example", "mail": "none", "level": "risky", "signals": ["no-mail"] },
+    {
+      "text": "jane@small-shop.com",
+      "mail": "addressOnly",
+      "level": "caution",
+      "signals": ["no-mx"]
+    },
+    {
+      "text": "news@brand-new-shop.com",
+      "mail": "accepts",
+      "ageDays": 12,
+      "level": "risky",
+      "signals": ["young"]
+    },
+    {
+      "text": "news@fairly-new-shop.com",
+      "mail": "accepts",
+      "ageDays": 90,
+      "level": "caution",
+      "signals": ["young"]
+    },
+    { "text": "jane@gmail.com", "mail": "unknown", "level": "ok", "signals": [] }
+  ]
+}

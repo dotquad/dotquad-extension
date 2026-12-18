@@ -18,7 +18,18 @@ export default defineBackground(() => {
   const menus = browser.contextMenus as typeof browser.contextMenus | undefined;
   browser.runtime.onInstalled.addListener(() => {
     if (!menus) return;
-    menus.create({ id: "link", title: "Is this link safe?", contexts: ["link"] });
+    menus.create({
+      id: "link",
+      title: "Is this link safe?",
+      contexts: ["link"],
+      targetUrlPatterns: ["http://*/*", "https://*/*"],
+    });
+    menus.create({
+      id: "email",
+      title: "Is this email address safe?",
+      contexts: ["link"],
+      targetUrlPatterns: ["mailto:*"],
+    });
     menus.create({
       id: "lookup",
       title: "Look up “%s” on Dotquad",
@@ -29,10 +40,13 @@ export default defineBackground(() => {
   menus?.onClicked.addListener((info, tab) => {
     // Open the panel first: browsers allow it only while handling the click.
     openPanel(tab?.windowId);
+    // A mailto: link's address goes the way a selected address does.
     const request =
       info.menuItemId === "link"
         ? { kind: "link", value: info.linkUrl ?? "" }
-        : { kind: "selection", value: info.selectionText ?? "" };
+        : info.menuItemId === "email"
+          ? { kind: "selection", value: info.linkUrl ?? "" }
+          : { kind: "selection", value: info.selectionText ?? "" };
     void browser.storage.session.set({ request: { ...request, at: Date.now() } });
   });
 

@@ -8,6 +8,7 @@
 - Safari: a shorter description (109 characters), since App Store Connect rejects one over 112. The other browsers keep theirs.
 - Safari on the Mac, with Dotquad Pro: "VPN" on the icon and a notice in the popup when the app sees your VPN drop, and **Watch this certificate** to add the site to the app's certificate expiry watch.
 - "Look up on Dotquad" on a domain warns when the domain is under six months old, as "Is this link safe?" already does.
+- Email addresses: select one and choose "Look up on Dotquad", or right-click an email link and choose **Is this email address safe?**. The side panel flags throwaway providers, domains made to look like well-known ones, look-alike letters, endings often used for spam, a company writing from free mail, domains that can't receive mail, and young domains. The address is read in the browser; only its domain is sent, for its mail servers and age. The Dotquad app runs the same rules, from the same lists (`lib/email-lists.json`) and test cases.
 
 ## [0.1.2] - 2026-11-27
 

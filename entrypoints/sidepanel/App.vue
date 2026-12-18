@@ -7,7 +7,9 @@ import AddressSummary from "../../components/AddressSummary.vue";
 import { api } from "../../lib/api";
 import { links } from "../../lib/links";
 import { errorMessage } from "../../lib/messages";
+import { assessEmail, isKnownDomain, mailFrom, type EmailResult, type Mail } from "../../lib/email";
 import { classify } from "../../lib/selection";
+import { DotquadError } from "@dotquad/net";
 import type { DnsName, LinkCheck, Whois } from "../../lib/types";
 
 /** What the right-click menu asked for (written to session storage by the background script). */
@@ -26,6 +28,7 @@ type View =
   | { status: "domain"; name: string; dns: DnsName | null; whois: Whois | null }
   | { status: "asn"; asn: number; whois: Whois }
   | { status: "cidr"; cidr: string; rows: [string, string][] }
+  | { status: "email"; data: EmailResult }
   | { status: "unknown"; text: string };
 
 const view = ref<View>({ status: "empty" });
@@ -37,6 +40,35 @@ const VERDICT: Record<LinkCheck["verdict"], string> = {
   no_warning_signs: "No warning signs",
 };
 const LEVEL_ORDER = { danger: 0, warning: 1, info: 2, good: 3 } as const;
+const EMAIL_VERDICT = {
+  risky: "Warning signs",
+  caution: "Be careful",
+  ok: "No warning signs",
+} as const;
+const EMAIL_CLASS = { risky: "danger", caution: "warning", ok: "good" } as const;
+
+/** Whether the domain takes mail, from Dotquad's DNS: only the domain is sent. */
+async function mailFor(domain: string): Promise<Mail> {
+  try {
+    const dns = await api.dns(domain);
+    return mailFrom(
+      dns.records.MX,
+      [...dns.records.A, ...dns.records.AAAA].map((r) => r.address),
+    );
+  } catch (err) {
+    return err instanceof DotquadError && err.code === "dns_not_found" ? "noSuchDomain" : "unknown";
+  }
+}
+
+/** The domain's age in days from WHOIS, skipped for free providers and brands. */
+async function ageFor(domain: string): Promise<number | null> {
+  if (isKnownDomain(domain)) return null;
+  try {
+    return (await api.whois(domain)).age?.days ?? null;
+  } catch {
+    return null;
+  }
+}
 const sortedSignals = (d: LinkCheck) =>
   [...d.signals].sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]);
 
@@ -53,6 +85,14 @@ async function show(request: Request) {
     const sel = classify(request.value);
     if (!sel) return set({ status: "unknown", text: request.value.trim().slice(0, 80) });
     switch (sel.kind) {
+      case "email": {
+        set({ status: "loading", label: `Checking ${sel.value}…` });
+        const domain = sel.value.split("@").pop() ?? "";
+        const [mail, age] = await Promise.all([mailFor(domain), ageFor(domain)]);
+        const data = assessEmail(sel.value, mail, age);
+        if (!data) return set({ status: "unknown", text: sel.value });
+        return set({ status: "email", data });
+      }
       case "ip":
         set({ status: "loading", label: `Looking up ${sel.value}…` });
         return set({ status: "ip", data: await api.ip(sel.value) });
@@ -111,8 +151,9 @@ onUnmounted(() => browser.storage.onChanged.removeListener(onChange));
     <section v-if="view.status === 'empty'">
       <h1>Dotquad</h1>
       <p class="quiet">
-        Right-click a link and choose "Is this link safe?", or select an IP address, domain, ASN or
-        CIDR range and choose "Look up on Dotquad".
+        Right-click a link and choose "Is this link safe?", or select an IP address, domain, ASN,
+        CIDR range or email address and choose "Look up on Dotquad". Right-click an email link and
+        choose "Is this email address safe?".
       </p>
     </section>
 
@@ -144,6 +185,33 @@ onUnmounted(() => browser.storage.onChanged.removeListener(onChange));
       </p>
       <a :href="links.linkCheck(view.data.url)" target="_blank" class="more"
         >Full check on dotquad.app →</a
+      >
+    </section>
+
+    <section v-else-if="view.status === 'email'">
+      <p class="label">Is this email address safe?</p>
+      <h1 :class="view.data.level === 'ok' ? 'ok' : 'flag'">
+        {{ EMAIL_VERDICT[view.data.level] }}
+      </h1>
+      <p class="mono small">{{ view.data.address }}</p>
+      <ul class="signals">
+        <li v-for="s in view.data.signals" :key="s.id" :class="EMAIL_CLASS[s.level]">
+          <strong>{{ s.title }}</strong>
+          <span class="quiet">{{ s.detail }}</span>
+        </li>
+      </ul>
+      <dl class="rows">
+        <div v-if="view.data.provider">
+          <dt>Free provider</dt>
+          <dd>{{ view.data.provider }}</dd>
+        </div>
+      </dl>
+      <p class="quiet">
+        Read in your browser. Only the domain went to Dotquad, for its mail servers and age. No
+        warning signs isn't a guarantee.
+      </p>
+      <a :href="links.whois(view.data.domain)" target="_blank" class="more"
+        >WHOIS for {{ view.data.domain }} →</a
       >
     </section>
 
@@ -219,7 +287,8 @@ onUnmounted(() => browser.storage.onChanged.removeListener(onChange));
     <section v-else>
       <h1>Nothing to look up</h1>
       <p class="quiet">
-        "{{ view.text }}" isn't an IP address, domain, ASN or CIDR range Dotquad can look up.
+        "{{ view.text }}" isn't an IP address, domain, ASN, CIDR range or email address Dotquad can
+        look up.
       </p>
     </section>
   </main>
