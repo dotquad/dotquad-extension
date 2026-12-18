@@ -4,6 +4,7 @@
 
 ### Added
 
+- Safari: a Dotquad Passport edition (`npm run build:passport`), for the Passport app: what sites see of you, with your VPN status from the app, how well the site you're on is protected, and "Is this link safe?", all in plain words. Free, with no lookups or API key.
 - Safari: a build for the Dotquad Apple app (`npm run build:safari`), which ships it on Mac, iPhone and iPad. Right-click results open in a tab, since Safari has no side panel, and iPhone and iPad Safari have no right-click menus. With Dotquad Pro in the app, lookups add privacy detection.
 - Safari: a shorter description (109 characters), since App Store Connect rejects one over 112. The other browsers keep theirs.
 - Safari on the Mac, with Dotquad Pro: "VPN" on the icon and a notice in the popup when the app sees your VPN drop, and **Watch this certificate** to add the site to the app's certificate expiry watch.

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { browser } from "wxt/browser";
+import { PASSPORT } from "../../lib/edition";
 import { links } from "../../lib/links";
 import { getSettings, isApiKey, saveSettings } from "../../lib/settings";
 
@@ -63,9 +64,10 @@ async function toggleGradeOnIcon(event: Event) {
 
 <template>
   <main>
-    <h1>Dotquad settings</h1>
+    <h1>{{ PASSPORT ? "Dotquad Passport settings" : "Dotquad settings" }}</h1>
 
-    <section aria-labelledby="key-h">
+    <!-- Passport's edition has no lookups, so no key. -->
+    <section v-if="!PASSPORT" aria-labelledby="key-h">
       <h2 id="key-h">API key</h2>
       <p class="quiet">
         Optional. Without one, the extension uses Dotquad's keyless lookups, limited per address.

@@ -1,5 +1,6 @@
 import type { Lookup } from "@dotquad/net";
 import { browser } from "wxt/browser";
+import { PASSPORT } from "./edition";
 
 /**
  * Safari only: the Dotquad app the extension ships in. Its native handler checks Dotquad Pro
@@ -10,10 +11,10 @@ import { browser } from "wxt/browser";
 type NativeReply = { ok: true; lookup: Lookup } | { ok: false; reason: string };
 
 // Safari sends native messages to the containing app whatever the ID says.
-const APP_ID = "app.dotquad.DotquadNet";
+const APP_ID = PASSPORT ? "app.dotquad.Passport" : "app.dotquad.DotquadNet";
 
 export async function proLookup(ip: string): Promise<Lookup | null> {
-  if (!import.meta.env.SAFARI) return null;
+  if (!import.meta.env.SAFARI || PASSPORT) return null;
   try {
     const reply = (await browser.runtime.sendNativeMessage(APP_ID, {
       kind: "ip",
@@ -38,7 +39,7 @@ type StatusReply =
 
 /** Null outside Safari, without Pro, on iPhone and iPad, or with an older app. */
 export async function appStatus(): Promise<AppStatus | null> {
-  if (!import.meta.env.SAFARI) return null;
+  if (!import.meta.env.SAFARI || PASSPORT) return null;
   try {
     const reply = (await browser.runtime.sendNativeMessage(APP_ID, { kind: "status" })) as
       StatusReply | undefined;
@@ -60,12 +61,27 @@ export const vpnDropped = (
 
 /** Adds a site to the Mac app's certificate expiry watch. True when it's on the list. */
 export async function watchCertificate(host: string): Promise<boolean> {
-  if (!import.meta.env.SAFARI) return false;
+  if (!import.meta.env.SAFARI || PASSPORT) return false;
   try {
     const reply = (await browser.runtime.sendNativeMessage(APP_ID, { kind: "watch", host })) as
       { ok: boolean } | undefined;
     return reply?.ok === true;
   } catch {
     return false;
+  }
+}
+
+/**
+ * Passport only: whether this device's traffic goes through a VPN, read by Dotquad Passport on
+ * the device (free, as safety is). Null outside Passport's Safari extension or when it can't tell.
+ */
+export async function deviceVpn(): Promise<boolean | null> {
+  if (!import.meta.env.SAFARI || !PASSPORT) return null;
+  try {
+    const reply = (await browser.runtime.sendNativeMessage(APP_ID, { kind: "vpn" })) as
+      { ok: true; vpnOn: boolean } | { ok: false } | undefined;
+    return reply?.ok ? reply.vpnOn : null;
+  } catch {
+    return null;
   }
 }
