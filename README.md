@@ -9,7 +9,8 @@ Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/dotq
 - **Your IP:** the toolbar popup shows your public IP, where it appears to be, its network, and a VPN, proxy, Tor or hosting badge.
 - **Grade this site:** the domain report card for the current tab (HTTPS, email, DNS, DNSSEC and registration, graded A+ to F) and where it's hosted.
 - **Is this link safe?** Right-click a link. The side panel shows the warning signs, most serious first. It never says "safe": no warning signs isn't a guarantee.
-- **Look up on Dotquad:** select an IP address, domain, ASN or CIDR range and right-click it.
+- **Look up on Dotquad:** select an IP address, domain, ASN, CIDR range or email address and right-click it.
+- **Is this email address safe?** Right-click an email link. The side panel shows the warning signs of a scam address: a throwaway provider, a lookalike domain, a company on free mail, a domain that can't take mail. Only the domain is sent.
 - **Grade on the icon:** each tab's grade on the toolbar icon. Off by default; see below.
 
 ## Privacy
@@ -18,14 +19,14 @@ It sends nothing until you open it or use its right-click menu, and has no conte
 
 ## Permissions
 
-| Permission                  | Why                                                          |
-| --------------------------- | ------------------------------------------------------------ |
-| `activeTab`                 | Read the current tab's address, only when you open the popup |
-| `contextMenus`              | "Is this link safe?" and "Look up on Dotquad"                |
-| `storage`                   | Settings, and short-lived caches in session storage          |
-| `sidePanel` (Chrome, Edge)  | Right-click results (Firefox uses its sidebar)               |
-| `https://api.dotquad.app/*` | Calling the API, and nothing else                            |
-| `tabs` (optional)           | Only for "Grade on the icon", asked for when you turn it on  |
+| Permission                  | Why                                                                          |
+| --------------------------- | ---------------------------------------------------------------------------- |
+| `activeTab`                 | Read the current tab's address, only when you open the popup                 |
+| `contextMenus`              | "Is this link safe?", "Is this email address safe?" and "Look up on Dotquad" |
+| `storage`                   | Settings, and short-lived caches in session storage                          |
+| `sidePanel` (Chrome, Edge)  | Right-click results (Firefox uses its sidebar)                               |
+| `https://api.dotquad.app/*` | Calling the API, and nothing else                                            |
+| `tabs` (optional)           | Only for "Grade on the icon", asked for when you turn it on                  |
 
 ## API key
 
