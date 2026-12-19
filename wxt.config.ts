@@ -9,6 +9,14 @@ export default defineConfig({
   // Manifest V3 everywhere, Firefox included (the action and session storage APIs it uses).
   manifestVersion: 3,
   hooks: {
+    // Passport's edition has its own icon, the app's ONLINE stamp (made in the brand repo by
+    // `npm run passport-extension-icon`): its files in public-passport/ take icon/'s place.
+    "build:publicAssets": (_wxt, files) => {
+      if (_wxt.config.mode !== "passport") return;
+      for (const file of files)
+        if ("absoluteSrc" in file && file.relativeDest.startsWith("icon/"))
+          file.absoluteSrc = `${_wxt.config.root}/public-passport/${file.relativeDest}`;
+    },
     // `wxt dev` adds "tabs" to the required permissions for reloading, and Chrome warns when a
     // permission is both required and optional. Drop the optional copy when that happens.
     "build:manifestGenerated": (_wxt, manifest) => {
