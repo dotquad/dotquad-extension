@@ -1,7 +1,7 @@
 This repository's source code is licensed under the MIT License below, except for
 Dotquad's brand assets: the Dotquad name, logo and mark, the extension and app icons
-(public/icon/), and the icon artwork from @dotquad/tokens. Those are not licensed under
-MIT; see TRADEMARKS.md.
+(public/icon/ and public-passport/icon/), and the icon artwork from @dotquad/tokens. Those
+are not licensed under MIT; see TRADEMARKS.md.
 
 MIT License
 
