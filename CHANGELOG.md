@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- The popup, side panel and settings take the look of dotquad.app and Dotquad Net: two teal glows over a dot grid, with each section on glass. The Passport edition keeps its own look.
+
 ### Added
 
 - Safari: a Dotquad Passport edition (`npm run build:passport`), for the Passport app: what sites see of you, with your VPN status from the app, how well the site you're on is protected, and "Is this link safe?", all in plain words. Free, with no lookups or API key.

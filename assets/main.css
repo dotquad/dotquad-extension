@@ -15,6 +15,46 @@ body {
   font: 15px/1.45 var(--font-text);
   -webkit-font-smoothing: antialiased;
 }
+/* Lab's look (Dotquad's edition, not Passport's): the ground of dotquad.app and Dotquad Net,
+   two teal glows over a dot grid, with each section on glass. */
+.lab {
+  --ground-glow-a: rgba(20, 184, 166, 0.16);
+  --ground-glow-b: rgba(15, 118, 110, 0.1);
+  --ground-grid: rgba(11, 18, 32, 0.06);
+  --glass: rgba(255, 255, 255, 0.72);
+}
+@media (prefers-color-scheme: dark) {
+  .lab {
+    --ground-glow-a: rgba(45, 212, 191, 0.13);
+    --ground-glow-b: rgba(56, 189, 248, 0.07);
+    --ground-grid: rgba(255, 255, 255, 0.05);
+    --glass: rgba(19, 28, 46, 0.72);
+  }
+}
+.lab body {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse 90% 60% at 10% -10%, var(--ground-glow-a), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 100% 0%, var(--ground-glow-b), transparent 70%),
+    radial-gradient(circle at 1px 1px, var(--ground-grid) 0.7px, transparent 1.2px);
+  background-size:
+    auto,
+    auto,
+    22px 22px;
+  background-attachment: fixed, fixed, local;
+}
+.lab .block,
+.lab main > section {
+  margin: 10px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.lab .btn:not(.btn-primary) {
+  background: var(--glass);
+}
 a {
   color: var(--signal);
 }
