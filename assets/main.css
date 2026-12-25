@@ -37,7 +37,10 @@ body {
     radial-gradient(ellipse 90% 60% at 10% -10%, var(--ground-glow-a), transparent 70%),
     radial-gradient(ellipse 70% 50% at 100% 0%, var(--ground-glow-b), transparent 70%),
     radial-gradient(circle at 1px 1px, var(--ground-grid) 0.7px, transparent 1.2px);
-  background-size: auto, auto, 22px 22px;
+  background-size:
+    auto,
+    auto,
+    22px 22px;
   background-attachment: fixed, fixed, local;
 }
 .lab .block,
