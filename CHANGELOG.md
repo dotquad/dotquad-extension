@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-28
+
 ### Fixed
 
 - "Grade on the icon" no longer looks on after you refuse the browser's permission. The setting itself was off.
@@ -15,7 +17,6 @@
 - Warnings, focus rings and field edges are easier to see in light mode (`@dotquad/tokens` 0.2.0).
 - Settings shows problems in amber, and says what is sent while the icon grade is on.
 - Safari on iPhone and iPad: the popup fills the width it has, with larger buttons.
-
 - The popup, side panel and settings take the look of dotquad.app and Dotquad Net: two teal glows over a dot grid, with each section on glass. The Passport edition keeps its own look.
 
 ### Added
