@@ -2,7 +2,19 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- "Grade on the icon" no longer looks on after you refuse the browser's permission. The setting itself was off.
+- When a lookup fails, the side panel says what it couldn't check and offers **Try again**, for email addresses and for a domain's age.
+- After grading, keyboard focus and screen readers go to the grade.
+
 ### Changed
+
+- The popup leads with what's wrong ("2 problems. First: No DMARC record"), spells out each part, and says "not checked" or "doesn't apply" in place of a dash.
+- Your IP says "Not a known VPN or datacenter address" when nothing was found, "VPN not checked" when nothing was checked, and names a relay such as iCloud Private Relay. Your own address is checked for a VPN with an API key too.
+- Warnings, focus rings and field edges are easier to see in light mode (`@dotquad/tokens` 0.2.0).
+- Settings shows problems in amber, and says what is sent while the icon grade is on.
+- Safari on iPhone and iPad: the popup fills the width it has, with larger buttons.
 
 - The popup, side panel and settings take the look of dotquad.app and Dotquad Net: two teal glows over a dot grid, with each section on glass. The Passport edition keeps its own look.
 

@@ -38,7 +38,7 @@ Upload `dotquad-extension-<version>-chrome.zip`. The name ("Dotquad"), the summa
 
 **Description** (paste without the `>` marks; plain text, no Markdown):
 
-> Grade any site. Check any link. Dotquad puts its network tools where you browse.
+> Dotquad grades the site you're on, checks a link or an email address before you trust it, and looks up any IP address or domain, without leaving the page.
 >
 > **Your IP and VPN status.** Open the popup to see your public IP address, where it appears to be, its network, and whether it belongs to a VPN, proxy, Tor or a hosting provider.
 >
@@ -46,11 +46,13 @@ Upload `dotquad-extension-<version>-chrome.zip`. The name ("Dotquad"), the summa
 >
 > **Is this link safe?** Right-click a link to see its warning signs before you open it: a hidden destination, a look-alike brand name, where its redirects really go, how old the sites are, and whether the certificate is valid. It never says a link is "safe": no warning signs isn't a guarantee.
 >
+> **Is this email address safe?** Right-click an email link, or select an address, to see its warning signs: a throwaway provider, a name made to look like a well-known one, or a domain that is only days old. The address is read in your browser. Only its domain is sent.
+>
 > **Look up anything.** Select an IP address, domain, ASN or CIDR range and right-click it. Subnet math runs in your browser.
 >
-> Every answer names the data source behind it, and links to the full tool on dotquad.app.
+> Every result links to the full tool on dotquad.app, which names the data sources.
 >
-> **Private by design.** It sends nothing until you open it or use its right-click menu. No content scripts, no access to the pages you visit, no analytics, no tracking. Dotquad keeps no logs of what you look up. "Grade on the icon", which grades every tab, is off until you turn it on.
+> **What it sends.** It sends nothing until you open it or use its right-click menu. No content scripts, no access to the pages you visit, no analytics, no tracking. Dotquad keeps no logs of what you look up. "Grade on the icon", which grades every tab, is off until you turn it on.
 >
 > Free, with no account. Add a free Dotquad API key in Settings if you use it a lot.
 >
@@ -95,14 +97,14 @@ The promo tiles follow Google's guidance: no headline text, the whole area fille
 
 **Permission justifications:**
 
-| Permission                       | Justification                                                                                                    |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `activeTab`                      | Reads the current tab's address when the user opens the popup, so "Grade this site" knows which domain to grade. |
-| `contextMenus`                   | Adds "Is this link safe?" for links and "Look up on Dotquad" for selected text.                                  |
-| `storage`                        | Keeps the user's settings in local storage, and short-lived answer caches in session storage.                    |
-| `sidePanel`                      | Shows right-click results in the side panel.                                                                     |
-| Host `https://api.dotquad.app/*` | The Dotquad API, the only server the extension talks to.                                                         |
-| `tabs` (optional)                | Asked for only if the user turns on "Grade on the icon", to read each tab's address and show its grade.          |
+| Permission                       | Justification                                                                                                                  |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `activeTab`                      | Reads the current tab's address when the user opens the popup, so "Grade this site" knows which domain to grade.               |
+| `contextMenus`                   | Adds "Is this link safe?" for links, "Is this email address safe?" for email links and "Look up on Dotquad" for selected text. |
+| `storage`                        | Keeps the user's settings in local storage, and short-lived answer caches in session storage.                                  |
+| `sidePanel`                      | Shows right-click results in the side panel.                                                                                   |
+| Host `https://api.dotquad.app/*` | The Dotquad API, the only server the extension talks to.                                                                       |
+| `tabs` (optional)                | Asked for only if the user turns on "Grade on the icon", to read each tab's address and show its grade.                        |
 
 **Remote code:** "No, I am not using remote code." All code ships in the package.
 
@@ -175,14 +177,14 @@ Microsoft checks these against what the extension does. They match Chrome's answ
 
 **Permission justification** (one box per permission):
 
-| Permission                       | Justification                                                                                                    |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `activeTab`                      | Reads the current tab's address when the user opens the popup, so "Grade this site" knows which domain to grade. |
-| `contextMenus`                   | Adds "Is this link safe?" for links and "Look up on Dotquad" for selected text.                                  |
-| `storage`                        | Keeps the user's settings in local storage, and short-lived answer caches in session storage.                    |
-| `sidePanel`                      | Shows right-click results in the side panel.                                                                     |
-| Host `https://api.dotquad.app/*` | The Dotquad API, the only server the extension talks to.                                                         |
-| `tabs` (optional)                | Asked for only if the user turns on "Grade on the icon", to read each tab's address and show its grade.          |
+| Permission                       | Justification                                                                                                                  |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `activeTab`                      | Reads the current tab's address when the user opens the popup, so "Grade this site" knows which domain to grade.               |
+| `contextMenus`                   | Adds "Is this link safe?" for links, "Is this email address safe?" for email links and "Look up on Dotquad" for selected text. |
+| `storage`                        | Keeps the user's settings in local storage, and short-lived answer caches in session storage.                                  |
+| `sidePanel`                      | Shows right-click results in the side panel.                                                                                   |
+| Host `https://api.dotquad.app/*` | The Dotquad API, the only server the extension talks to.                                                                       |
+| `tabs` (optional)                | Asked for only if the user turns on "Grade on the icon", to read each tab's address and show its grade.                        |
 
 **Are you using remote code?** "No, I am not using remote code." All code ships in the package.
 
@@ -212,7 +214,7 @@ Add English (United States), then fill it in:
 
 **Description** (paste without the `>` marks; plain text, no Markdown):
 
-> Grade any site. Check any link. Dotquad puts its network tools where you browse.
+> Dotquad grades the site you're on, checks a link or an email address before you trust it, and looks up any IP address or domain, without leaving the page.
 >
 > **Your IP and VPN status.** Open the popup to see your public IP address, where it appears to be, its network, and whether it belongs to a VPN, proxy, Tor or a hosting provider.
 >
@@ -220,11 +222,13 @@ Add English (United States), then fill it in:
 >
 > **Is this link safe?** Right-click a link to see its warning signs before you open it: a hidden destination, a look-alike brand name, where its redirects really go, how old the sites are, and whether the certificate is valid. It never says a link is "safe": no warning signs isn't a guarantee.
 >
+> **Is this email address safe?** Right-click an email link, or select an address, to see its warning signs: a throwaway provider, a name made to look like a well-known one, or a domain that is only days old. The address is read in your browser. Only its domain is sent.
+>
 > **Look up anything.** Select an IP address, domain, ASN or CIDR range and right-click it. Subnet math runs in your browser.
 >
-> Every answer names the data source behind it, and links to the full tool on dotquad.app.
+> Every result links to the full tool on dotquad.app, which names the data sources.
 >
-> **Private by design.** It sends nothing until you open it or use its right-click menu. No content scripts, no access to the pages you visit, no analytics, no tracking. Dotquad keeps no logs of what you look up. "Grade on the icon", which grades every tab, is off until you turn it on.
+> **What it sends.** It sends nothing until you open it or use its right-click menu. No content scripts, no access to the pages you visit, no analytics, no tracking. Dotquad keeps no logs of what you look up. "Grade on the icon", which grades every tab, is off until you turn it on.
 >
 > Free, with no account. Add a free Dotquad API key in Settings if you use it a lot.
 >
@@ -284,7 +288,7 @@ The minimum Firefox version (140) and the add-on ID (`extension@dotquad.app`) co
 
 **Description** (paste without the `>` marks; plain text, no Markdown):
 
-> Grade any site. Check any link. Dotquad puts its network tools where you browse.
+> Dotquad grades the site you're on, checks a link or an email address before you trust it, and looks up any IP address or domain, without leaving the page.
 >
 > **Your IP and VPN status.** Open the popup to see your public IP address, where it appears to be, its network, and whether it belongs to a VPN, proxy, Tor or a hosting provider.
 >
@@ -292,11 +296,13 @@ The minimum Firefox version (140) and the add-on ID (`extension@dotquad.app`) co
 >
 > **Is this link safe?** Right-click a link to see its warning signs before you open it: a hidden destination, a look-alike brand name, where its redirects really go, how old the sites are, and whether the certificate is valid. It never says a link is "safe": no warning signs isn't a guarantee.
 >
+> **Is this email address safe?** Right-click an email link, or select an address, to see its warning signs: a throwaway provider, a name made to look like a well-known one, or a domain that is only days old. The address is read in your browser. Only its domain is sent.
+>
 > **Look up anything.** Select an IP address, domain, ASN or CIDR range and right-click it. Subnet math runs in your browser.
 >
-> Every answer names the data source behind it, and links to the full tool on dotquad.app.
+> Every result links to the full tool on dotquad.app, which names the data sources.
 >
-> **Private by design.** It sends nothing until you open it or use its right-click menu. No content scripts, no access to the pages you visit, no analytics, no tracking. Dotquad keeps no logs of what you look up. "Grade on the icon", which grades every tab, is off until you turn it on.
+> **What it sends.** It sends nothing until you open it or use its right-click menu. No content scripts, no access to the pages you visit, no analytics, no tracking. Dotquad keeps no logs of what you look up. "Grade on the icon", which grades every tab, is off until you turn it on.
 >
 > Free, with no account. Add a free Dotquad API key in Settings if you use it a lot.
 >

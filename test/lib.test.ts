@@ -90,7 +90,7 @@ describe("errorMessage", () => {
       ),
     ).toBe("Your key's requests for this month are used up. They reset on December 1.");
     expect(errorMessage(err(429, { code: "rate_limited", reason: "per_minute" }))).toMatch(
-      /Try again in a minute/,
+      /Wait a minute, then try again/,
     );
     expect(errorMessage(err(401, { code: "invalid_key" }))).toMatch(/Check it in Settings/);
     expect(errorMessage(err(0, { code: "network_error" }))).toMatch(/Couldn't reach Dotquad/);

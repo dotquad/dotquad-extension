@@ -46,11 +46,16 @@ body {
 .lab .block,
 .lab main > section {
   margin: 10px;
+  padding: 14px 16px;
   border: 1px solid var(--border);
   border-radius: 16px;
   background: var(--glass);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
+}
+/* A page of cards (side panel, settings): the page sets the inset, so the cards line up with it. */
+.lab .page > section {
+  margin: 0 0 16px;
 }
 .lab .btn:not(.btn-primary) {
   background: var(--glass);
@@ -89,7 +94,7 @@ a:hover {
   gap: 6px;
   min-height: 38px;
   padding: 0 16px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 12px;
   background: var(--surface);
   color: var(--text);
@@ -109,6 +114,20 @@ a:hover {
   opacity: 0.7;
   cursor: progress;
 }
+.btn.small {
+  min-height: 30px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+/* A button that reads as a link. */
+.link-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--signal);
+  font: 600 13px var(--font-text);
+  cursor: pointer;
+}
 .error {
   margin: 8px 0 0;
   color: var(--flag);
@@ -127,7 +146,7 @@ a:hover {
 }
 .badge.flag {
   background: var(--flag-tint);
-  color: var(--flag);
+  color: var(--flag-tint-text);
 }
 .badge.neutral {
   background: var(--muted-bg);
@@ -136,4 +155,29 @@ a:hover {
 .badge.ok {
   background: var(--signal-tint);
   color: var(--signal-tint-text);
+}
+
+/* The popup is 360px wide. Safari on iPhone and iPad gives it the width it has instead. */
+.popup {
+  width: 360px;
+}
+@media (pointer: coarse) {
+  .safari .popup {
+    width: auto;
+  }
+  .btn,
+  .btn.small,
+  .link-btn,
+  .foot a {
+    min-height: 44px;
+  }
+  .foot a {
+    display: inline-flex;
+    align-items: center;
+  }
+  /* Under 16px, iPhone zooms the page when a field is tapped. */
+  input {
+    min-height: 44px;
+    font-size: 16px;
+  }
 }

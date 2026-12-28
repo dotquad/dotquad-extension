@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Lookup } from "@dotquad/net";
-import { computed, onMounted, ref } from "vue";
+import { computed, nextTick, onMounted, ref } from "vue";
 import { browser } from "wxt/browser";
 import GradeBadge from "../../components/GradeBadge.vue";
 import { api } from "../../lib/api";
@@ -44,6 +44,7 @@ const linkSignals = computed(() =>
     : [],
 );
 
+const result = ref<HTMLElement | null>(null);
 const vpnLine = computed(() => vpnWords(vpn.value));
 const safety = computed(() =>
   report.value.status === "ok" ? siteSafety(report.value.data.grade) : null,
@@ -54,12 +55,17 @@ onMounted(async () => {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
   domain.value = siteDomain(tab?.url);
   void deviceVpn().then((on) => (vpn.value = on));
+  await loadMe();
+});
+
+async function loadMe() {
+  me.value = { status: "loading" };
   try {
     me.value = { status: "ok", data: await api.me() };
   } catch (err) {
     me.value = { status: "error", message: errorMessage(err) };
   }
-});
+}
 
 async function copyIp() {
   if (me.value.status !== "ok") return;
@@ -73,6 +79,8 @@ async function check() {
   report.value = { status: "loading" };
   try {
     report.value = { status: "ok", data: await api.check(domain.value) };
+    // The button that had focus is gone: move it to the answer, which reads it out.
+    void nextTick(() => result.value?.focus());
   } catch (err) {
     report.value = { status: "error", message: errorMessage(err) };
   }
@@ -97,11 +105,14 @@ const openSettings = () => browser.runtime.openOptionsPage();
 </script>
 
 <template>
-  <main>
+  <main class="popup">
     <section class="block" aria-labelledby="me-h">
       <h1 id="me-h" class="label">What sites see</h1>
       <p v-if="me.status === 'loading'" class="quiet">Looking up your address…</p>
-      <p v-else-if="me.status === 'error'" class="error" role="alert">{{ me.message }}</p>
+      <template v-else-if="me.status === 'error'">
+        <p class="error" role="alert">{{ me.message }}</p>
+        <button type="button" class="btn small again" @click="loadMe">Try again</button>
+      </template>
       <template v-else-if="me.status === 'ok'">
         <div class="ip-row">
           <span class="ip mono">{{ me.data.ip }}</span>
@@ -139,7 +150,7 @@ const openSettings = () => browser.runtime.openOptionsPage();
           {{ report.status === "loading" ? "Checking…" : "How well is it protected?" }}
         </button>
         <p v-if="report.status === 'error'" class="error" role="alert">{{ report.message }}</p>
-        <div v-if="report.status === 'ok' && safety" class="result" aria-live="polite">
+        <div v-if="report.status === 'ok' && safety" ref="result" class="result" tabindex="-1">
           <GradeBadge :grade="report.data.grade" />
           <div>
             <p class="title" :class="safety.tone">{{ safety.title }}</p>
@@ -155,11 +166,12 @@ const openSettings = () => browser.runtime.openOptionsPage();
 
     <section class="block" aria-labelledby="link-h">
       <h2 id="link-h" class="label">Is this link safe?</h2>
-      <form class="link-row" @submit.prevent="checkLink">
+      <!-- novalidate: a bare "example.com" is fine, and checkLink says what isn't. -->
+      <form class="link-row" novalidate @submit.prevent="checkLink">
         <input
           id="link"
-          aria-label="Link to check"
           v-model="linkText"
+          aria-label="Link to check"
           type="url"
           inputmode="url"
           autocomplete="off"
@@ -192,9 +204,6 @@ const openSettings = () => browser.runtime.openOptionsPage();
 </template>
 
 <style scoped>
-main {
-  width: 360px;
-}
 .block {
   padding: 14px 16px;
   border-bottom: 1px solid var(--border);
@@ -208,11 +217,6 @@ main {
 .ip {
   font-size: 19px;
   font-weight: 600;
-}
-.btn.small {
-  min-height: 30px;
-  padding: 0 12px;
-  font-size: 13px;
 }
 .rows {
   margin: 8px 0 0;
@@ -251,8 +255,14 @@ main {
   align-items: center;
   margin: 4px 0 8px;
 }
+.result:focus {
+  outline: none;
+}
 .result p {
   margin: 0;
+}
+.again {
+  margin-top: 8px;
 }
 .title {
   font-weight: 600;
@@ -270,7 +280,7 @@ main {
   min-width: 0;
   min-height: 34px;
   padding: 0 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 10px;
   background: var(--surface);
   color: var(--text);
@@ -290,13 +300,5 @@ main {
   justify-content: space-between;
   align-items: center;
   padding: 10px 16px;
-}
-.link-btn {
-  border: 0;
-  background: none;
-  padding: 0;
-  color: var(--signal);
-  font: 600 13px var(--font-text);
-  cursor: pointer;
 }
 </style>

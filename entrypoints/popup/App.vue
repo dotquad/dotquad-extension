@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Lookup } from "@dotquad/net";
-import { computed, onMounted, ref } from "vue";
+import { computed, nextTick, onMounted, ref } from "vue";
 import { browser } from "wxt/browser";
 import AddressSummary from "../../components/AddressSummary.vue";
 import GradeBadge from "../../components/GradeBadge.vue";
@@ -8,6 +8,7 @@ import { api } from "../../lib/api";
 import { links } from "../../lib/links";
 import { errorMessage } from "../../lib/messages";
 import { appStatus, vpnDropped, watchCertificate, type AppStatus } from "../../lib/native";
+import { reportParts, reportSummary } from "../../lib/report";
 import { placeName, siteDomain } from "../../lib/site";
 import type { Report } from "../../lib/types";
 
@@ -35,32 +36,30 @@ const dropTime = computed(() =>
 );
 const watch = ref<"idle" | "adding" | "added" | "failed">("idle");
 
-const SHORT: Record<string, string> = {
-  web: "HTTPS",
-  email: "Email",
-  dns: "DNS",
-  dnssec: "DNSSEC",
-  registration: "Reg",
-};
-const sections = computed(() =>
-  report.value.status === "ok"
-    ? report.value.data.sections
-        .map((s) => `${SHORT[s.id] ?? s.title} ${s.grade ?? "–"}`)
-        .join(" · ")
-    : "",
+const summary = computed(() =>
+  report.value.status === "ok" ? reportSummary(report.value.data) : "",
 );
+const sections = computed(() =>
+  report.value.status === "ok" ? reportParts(report.value.data) : "",
+);
+const result = ref<HTMLElement | null>(null);
 
 onMounted(async () => {
   // activeTab: the current tab's address is readable only because the user opened the popup.
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
   domain.value = siteDomain(tab?.url);
   void appStatus().then((s) => (status.value = s));
+  await loadMe();
+});
+
+async function loadMe() {
+  me.value = { status: "loading" };
   try {
     me.value = { status: "ok", data: await api.me() };
   } catch (err) {
     me.value = { status: "error", message: errorMessage(err) };
   }
-});
+}
 
 async function copyIp() {
   if (me.value.status !== "ok") return;
@@ -75,6 +74,8 @@ async function grade() {
   host.value = null;
   try {
     report.value = { status: "ok", data: await api.check(domain.value) };
+    // The button that had focus is gone: move it to the answer, which reads it out.
+    void nextTick(() => result.value?.focus());
   } catch (err) {
     report.value = { status: "error", message: errorMessage(err) };
     return;
@@ -101,7 +102,7 @@ const openSettings = () => browser.runtime.openOptionsPage();
 </script>
 
 <template>
-  <main>
+  <main class="popup">
     <p v-if="dropTime" class="vpn-drop" role="alert">
       <strong>Your VPN disconnected at {{ dropTime }}.</strong> Your traffic now leaves from your
       own network's address.
@@ -109,7 +110,10 @@ const openSettings = () => browser.runtime.openOptionsPage();
     <section class="block" aria-labelledby="me-h">
       <h1 id="me-h" class="label">Your IP</h1>
       <p v-if="me.status === 'loading'" class="quiet">Looking up your address…</p>
-      <p v-else-if="me.status === 'error'" class="error" role="alert">{{ me.message }}</p>
+      <template v-else-if="me.status === 'error'">
+        <p class="error" role="alert">{{ me.message }}</p>
+        <button type="button" class="btn small again" @click="loadMe">Try again</button>
+      </template>
       <template v-else-if="me.status === 'ok'">
         <div class="ip-row">
           <a :href="links.ip(me.data.ip)" target="_blank" class="ip mono">{{ me.data.ip }}</a>
@@ -135,10 +139,11 @@ const openSettings = () => browser.runtime.openOptionsPage();
           {{ report.status === "loading" ? "Grading…" : "Grade this site" }}
         </button>
         <p v-if="report.status === 'error'" class="error" role="alert">{{ report.message }}</p>
-        <div v-if="report.status === 'ok'" class="result">
+        <div v-if="report.status === 'ok'" ref="result" class="result" tabindex="-1">
           <GradeBadge :grade="report.data.grade" />
           <div>
-            <p class="sections">{{ sections }}</p>
+            <p class="summary">{{ summary }}</p>
+            <p class="quiet">{{ sections }}</p>
             <p v-if="host" class="quiet">
               Hosted by {{ host.org ?? "an unknown network"
               }}<template v-if="host.place">, {{ host.place }}</template>
@@ -163,7 +168,7 @@ const openSettings = () => browser.runtime.openOptionsPage();
             >Watching. Dotquad warns you 14 and 3 days before it expires.</span
           >
           <span v-if="watch === 'failed'" class="error" role="alert">
-            Couldn't add it. Open the Dotquad app and try again.</span
+            Couldn't add it. Open Dotquad Net and try again.</span
           >
         </p>
       </template>
@@ -178,9 +183,6 @@ const openSettings = () => browser.runtime.openOptionsPage();
 </template>
 
 <style scoped>
-main {
-  width: 360px;
-}
 .block {
   padding: 14px 16px;
   border-bottom: 1px solid var(--border);
@@ -197,11 +199,6 @@ main {
   color: var(--text);
   text-decoration: none;
 }
-.btn.small {
-  min-height: 30px;
-  padding: 0 12px;
-  font-size: 13px;
-}
 .domain {
   margin: 0 0 10px;
   font-weight: 600;
@@ -212,9 +209,16 @@ main {
   align-items: center;
   margin: 4px 0 8px;
 }
-.sections {
+.result:focus {
+  outline: none;
+}
+.summary {
   margin: 0;
   font-size: 13px;
+  font-weight: 600;
+}
+.again {
+  margin-top: 8px;
 }
 .result .quiet {
   margin: 4px 0 0;
@@ -230,19 +234,11 @@ main {
   padding: 10px 16px;
   border-bottom: 1px solid var(--border);
   background: var(--flag-tint);
-  color: var(--flag);
+  color: var(--flag-tint-text);
   font-size: 13px;
 }
 .watch {
   margin: 10px 0 0;
   font-size: 13px;
-}
-.link-btn {
-  border: 0;
-  background: none;
-  padding: 0;
-  color: var(--signal);
-  font: 600 13px var(--font-text);
-  cursor: pointer;
 }
 </style>

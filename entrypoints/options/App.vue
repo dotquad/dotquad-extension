@@ -8,6 +8,7 @@ import { getSettings, isApiKey, saveSettings } from "../../lib/settings";
 const key = ref("");
 const savedKey = ref("");
 const keyNote = ref<string | null>(null);
+const keyBad = ref(false);
 const gradeOnIcon = ref(false);
 const iconNote = ref<string | null>(null);
 
@@ -26,8 +27,10 @@ async function clearCache() {
 }
 
 async function saveKey() {
+  keyBad.value = false;
   const value = key.value.trim();
   if (value && !isApiKey(value)) {
+    keyBad.value = true;
     keyNote.value = "That doesn't look like a Dotquad key. They start with dq_live_.";
     return;
   }
@@ -43,12 +46,15 @@ async function removeKey() {
 }
 
 async function toggleGradeOnIcon(event: Event) {
-  const on = (event.target as HTMLInputElement).checked;
+  const box = event.target as HTMLInputElement;
+  const on = box.checked;
   iconNote.value = null;
   if (on) {
     // Must be asked for while handling the click.
     const granted = await browser.permissions.request({ permissions: ["tabs"] });
     gradeOnIcon.value = granted;
+    // It was off and stays off, so Vue wouldn't untick the box itself.
+    box.checked = granted;
     if (!granted) iconNote.value = "Your browser didn't grant the permission, so it stays off.";
     await saveSettings({ gradeOnIcon: granted });
     return;
@@ -63,16 +69,17 @@ async function toggleGradeOnIcon(event: Event) {
 </script>
 
 <template>
-  <main>
+  <main class="page">
     <h1>{{ PASSPORT ? "Dotquad Passport settings" : "Dotquad settings" }}</h1>
 
     <!-- Passport's edition has no lookups, so no key. -->
     <section v-if="!PASSPORT" aria-labelledby="key-h">
       <h2 id="key-h">API key</h2>
       <p class="quiet">
-        Optional. Without one, the extension uses Dotquad's keyless lookups, limited per address.
-        With a key, lookups count against your plan (a free key covers 30,000 requests a month). The
-        key stays in this browser's storage.
+        Optional. Without one, the extension works up to a limit for each internet connection. With
+        a key, lookups count against your plan (a free key covers 30,000 requests a month). The free
+        plan doesn't check other addresses for VPNs; your own is always checked. The key stays in
+        this browser's storage.
         <a :href="links.signup()" target="_blank">Get a free key</a>
       </p>
       <form class="key-row" @submit.prevent="saveKey">
@@ -89,7 +96,8 @@ async function toggleGradeOnIcon(event: Event) {
         <button type="submit" class="btn btn-primary">Save</button>
         <button v-if="savedKey" type="button" class="btn" @click="removeKey">Remove</button>
       </form>
-      <p v-if="keyNote" class="note" role="status">{{ keyNote }}</p>
+      <p v-if="keyNote && keyBad" class="error" role="alert">{{ keyNote }}</p>
+      <p v-else-if="keyNote" class="note" role="status">{{ keyNote }}</p>
     </section>
 
     <section aria-labelledby="icon-h">
@@ -104,11 +112,17 @@ async function toggleGradeOnIcon(event: Event) {
         Grades are kept for a day in this browser's session, then forgotten. Dotquad doesn't log
         what it grades.
       </p>
-      <p v-if="iconNote" class="note" role="status">{{ iconNote }}</p>
+      <p v-if="iconNote" class="error" role="alert">{{ iconNote }}</p>
     </section>
 
     <p class="quiet">
-      The extension sends nothing until you open it or use its right-click menu.
+      <template v-if="gradeOnIcon">
+        Grade on the icon is on, so the extension sends each site's domain as you open it. Otherwise
+        it sends nothing until you open it or use its right-click menu.
+      </template>
+      <template v-else>
+        The extension sends nothing until you open it or use its right-click menu.
+      </template>
       <a :href="links.privacy()" target="_blank">Privacy policy</a>
     </p>
   </main>
@@ -141,7 +155,7 @@ input[type="password"] {
   flex: 1 1 260px;
   min-height: 38px;
   padding: 0 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 12px;
   background: var(--surface);
   color: var(--text);

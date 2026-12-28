@@ -42,7 +42,7 @@ describe("pastedLink", () => {
 describe("linkWords", () => {
   it("matches the side panel's verdicts", () => {
     expect(linkWords("no_warning_signs").title).toBe("No warning signs");
-    expect(linkWords("caution").title).toBe("Be careful");
+    expect(linkWords("caution")).toMatchObject({ title: "Be careful", tone: "flag" });
     expect(linkWords("warning_signs").tone).toBe("flag");
   });
 });
