@@ -241,7 +241,7 @@ onUnmounted(() => browser.storage.onChanged.removeListener(onChange));
       </dl>
       <p class="quiet">
         The address was read in your browser. Only its domain is sent to Dotquad, to check its mail
-        servers and age. No warning signs isn't a guarantee.
+        servers and age. A result of “No warning signs” isn't a guarantee.
       </p>
       <a :href="links.whois(view.data.domain)" target="_blank" class="more"
         >WHOIS for {{ view.data.domain }} →</a
