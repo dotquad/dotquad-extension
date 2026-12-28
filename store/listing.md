@@ -44,7 +44,7 @@ Upload `dotquad-extension-<version>-chrome.zip`. The name ("Dotquad"), the summa
 >
 > **Grade this site.** One click grades the site you're on from A+ to F: HTTPS and security headers, email authentication, DNS, DNSSEC and registration. It also shows where the site is hosted.
 >
-> **Is this link safe?** Right-click a link to see its warning signs before you open it: a hidden destination, a look-alike brand name, where its redirects really go, how old the sites are, and whether the certificate is valid. It never says a link is "safe": no warning signs isn't a guarantee.
+> **Is this link safe?** Right-click a link to see its warning signs before you open it: a hidden destination, a look-alike brand name, where its redirects really go, how old the sites are, and whether the certificate is valid. It never says a link is "safe". A result of "no warning signs" isn't a guarantee.
 >
 > **Is this email address safe?** Right-click an email link, or select an address, to see its warning signs: a throwaway provider, a name made to look like a well-known one, or a domain that is only days old. The address is read in your browser. Only its domain is sent.
 >
@@ -220,7 +220,7 @@ Add English (United States), then fill it in:
 >
 > **Grade this site.** One click grades the site you're on from A+ to F: HTTPS and security headers, email authentication, DNS, DNSSEC and registration. It also shows where the site is hosted.
 >
-> **Is this link safe?** Right-click a link to see its warning signs before you open it: a hidden destination, a look-alike brand name, where its redirects really go, how old the sites are, and whether the certificate is valid. It never says a link is "safe": no warning signs isn't a guarantee.
+> **Is this link safe?** Right-click a link to see its warning signs before you open it: a hidden destination, a look-alike brand name, where its redirects really go, how old the sites are, and whether the certificate is valid. It never says a link is "safe". A result of "no warning signs" isn't a guarantee.
 >
 > **Is this email address safe?** Right-click an email link, or select an address, to see its warning signs: a throwaway provider, a name made to look like a well-known one, or a domain that is only days old. The address is read in your browser. Only its domain is sent.
 >
@@ -294,7 +294,7 @@ The minimum Firefox version (140) and the add-on ID (`extension@dotquad.app`) co
 >
 > **Grade this site.** One click grades the site you're on from A+ to F: HTTPS and security headers, email authentication, DNS, DNSSEC and registration. It also shows where the site is hosted.
 >
-> **Is this link safe?** Right-click a link to see its warning signs before you open it: a hidden destination, a look-alike brand name, where its redirects really go, how old the sites are, and whether the certificate is valid. It never says a link is "safe": no warning signs isn't a guarantee.
+> **Is this link safe?** Right-click a link to see its warning signs before you open it: a hidden destination, a look-alike brand name, where its redirects really go, how old the sites are, and whether the certificate is valid. It never says a link is "safe". A result of "no warning signs" isn't a guarantee.
 >
 > **Is this email address safe?** Right-click an email link, or select an address, to see its warning signs: a throwaway provider, a name made to look like a well-known one, or a domain that is only days old. The address is read in your browser. Only its domain is sent.
 >
@@ -316,7 +316,7 @@ The minimum Firefox version (140) and the add-on ID (`extension@dotquad.app`) co
 >
 > Opening it looks up your own IP address, so our server sees your address, as with any request. We keep that answer in memory for 10 minutes so the next look is fast, then drop it. "Grade this site" sends the current tab's domain, only when you press it.
 >
-> The right-click menu sends the link or the text you chose, only when you choose "Is this link safe?" or "Look up on Dotquad". CIDR ranges are worked out in your browser and never sent.
+> The right-click menu sends the link or the text you chose, only when you choose "Is this link safe?" or "Look up on Dotquad". CIDR ranges are worked out in your browser and never sent. For an email address, the address stays in your browser. Only its domain is sent, to see whether it takes mail and how old it is.
 >
 > "Grade on the icon" is off unless you turn it on. Then the extension sends the domain of each site you open, and has your browser's permission to read your tabs' addresses. Turning it off removes that permission.
 >
