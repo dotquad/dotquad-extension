@@ -18,17 +18,17 @@ body {
 /* Lab's look (Dotquad's edition, not Passport's): the ground of dotquad.app and Dotquad Net,
    two teal glows over a dot grid, with each section on glass. */
 .lab {
-  --ground-glow-a: rgba(20, 184, 166, 0.16);
-  --ground-glow-b: rgba(15, 118, 110, 0.1);
-  --ground-grid: rgba(11, 18, 32, 0.06);
-  --glass: rgba(255, 255, 255, 0.72);
+  --ground-glow-a: rgba(11, 94, 87, 0.13);
+  --ground-glow-b: rgba(11, 94, 87, 0.08);
+  --ground-grid: rgba(20, 33, 58, 0.06);
+  --glass: rgba(250, 253, 251, 0.72);
 }
 @media (prefers-color-scheme: dark) {
   .lab {
-    --ground-glow-a: rgba(45, 212, 191, 0.13);
-    --ground-glow-b: rgba(56, 189, 248, 0.07);
+    --ground-glow-a: rgba(134, 205, 187, 0.11);
+    --ground-glow-b: rgba(120, 150, 200, 0.08);
     --ground-grid: rgba(255, 255, 255, 0.05);
-    --glass: rgba(19, 28, 46, 0.72);
+    --glass: rgba(29, 44, 69, 0.72);
   }
 }
 .lab body {
