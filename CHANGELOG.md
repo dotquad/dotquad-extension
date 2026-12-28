@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-28
+
 ### Changed
 
 - New colors, matching dotquad.app: pale green paper with navy ink in light mode, navy with a softer green in dark. The layout is the same.
