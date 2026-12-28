@@ -274,7 +274,10 @@ export function assessEmail(
       signals.push({
         id: "young",
         level: "risky",
-        title: `Registered ${ageDays} days ago`,
+        title:
+          ageDays < 1
+            ? "Registered today"
+            : `Registered ${ageDays} ${ageDays === 1 ? "day" : "days"} ago`,
         detail: "Most scam domains are only days or weeks old.",
       });
     else if (ageDays < 180)

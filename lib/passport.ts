@@ -48,7 +48,7 @@ export function linkWords(verdict: "warning_signs" | "caution" | "no_warning_sig
     return {
       title: "Be careful",
       detail: "Something about this link is unusual. Check where it goes before you trust it.",
-      tone: "neutral",
+      tone: "flag",
     };
   return {
     title: "Warning signs",

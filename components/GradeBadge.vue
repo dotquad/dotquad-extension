@@ -9,6 +9,7 @@ const { grade, small = false } = defineProps<{ grade: Grade | null; small?: bool
   <span
     class="grade"
     :class="[grade ? gradeTone(grade) : 'neutral', { small }]"
+    role="img"
     :aria-label="grade ? `Grade ${grade}` : 'Not graded'"
   >
     {{ grade ?? "–" }}
@@ -41,6 +42,6 @@ const { grade, small = false } = defineProps<{ grade: Grade | null; small?: bool
 }
 .flag {
   background: var(--flag-tint);
-  color: var(--flag);
+  color: var(--flag-tint-text);
 }
 </style>

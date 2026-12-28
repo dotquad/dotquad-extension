@@ -13,7 +13,8 @@ export function errorMessage(err: unknown): string {
       : "the 1st";
     return `Your key's requests for this month are used up. They reset on ${when}.`;
   }
-  if (err.status === 429) return "Too many lookups from this address. Try again in a minute.";
+  if (err.status === 429)
+    return "Too many lookups from your internet connection. Wait a minute, then try again.";
   if (err.isInvalidKey) return "Your API key isn't working. Check it in Settings, or remove it.";
   if (err.isPlanRequired)
     return err.plan ? `That needs the ${err.plan} plan.` : "That needs a paid plan.";

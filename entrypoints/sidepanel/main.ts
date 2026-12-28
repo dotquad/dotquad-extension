@@ -5,4 +5,5 @@ import App from "./App.vue";
 
 // Dotquad's edition takes Lab's look, as Dotquad Net and dotquad.app do; Passport keeps its own.
 if (!PASSPORT) document.documentElement.classList.add("lab");
+if (PASSPORT) document.title = "Dotquad Passport";
 createApp(App).mount("#app");

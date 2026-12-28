@@ -22,7 +22,8 @@ async function client() {
 }
 
 export const api = {
-  me: () => cached("me", LOOKUP_TTL_MS, async () => (await client()).me()),
+  // Always keyless: it says whether the address is a VPN's, which a free key's plan leaves out.
+  me: () => cached("me", LOOKUP_TTL_MS, () => createClient({ baseUrl: EXT_URL }).me()),
   // In Safari with Dotquad Pro, the app looks it up with privacy detection.
   ip: (ip: string): Promise<Lookup> =>
     cached(`ip:${ip}`, LOOKUP_TTL_MS, async () => (await proLookup(ip)) ?? (await client()).ip(ip)),

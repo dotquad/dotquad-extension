@@ -29,11 +29,14 @@ type View =
   | { status: "domain"; name: string; dns: DnsName | null; whois: Whois | null }
   | { status: "asn"; asn: number; whois: Whois }
   | { status: "cidr"; cidr: string; rows: [string, string][] }
-  | { status: "email"; data: EmailResult }
+  | { status: "email"; data: EmailResult; missed: string[] }
   | { status: "unknown"; text: string };
 
 const view = ref<View>({ status: "empty" });
 let latest = 0;
+/** The last thing asked for, so a failed check can be tried again. */
+const asked = ref<Request | null>(null);
+const retry = () => asked.value && show(asked.value);
 
 const VERDICT: Record<LinkCheck["verdict"], string> = {
   warning_signs: "Warning signs",
@@ -61,13 +64,16 @@ async function mailFor(domain: string): Promise<Mail> {
   }
 }
 
-/** The domain's age in days from WHOIS, skipped for free providers and brands. */
-async function ageFor(domain: string): Promise<number | null> {
+/**
+ * The domain's age in days from WHOIS, skipped for free providers and brands. Null when nobody
+ * publishes it, "failed" when Dotquad couldn't ask.
+ */
+async function ageFor(domain: string): Promise<number | null | "failed"> {
   if (isKnownDomain(domain)) return null;
   try {
     return (await api.whois(domain)).age?.days ?? null;
   } catch {
-    return null;
+    return "failed";
   }
 }
 const sortedSignals = (d: LinkCheck) =>
@@ -75,6 +81,7 @@ const sortedSignals = (d: LinkCheck) =>
 
 async function show(request: Request) {
   const mine = ++latest;
+  asked.value = request;
   const set = (v: View) => {
     if (mine === latest) view.value = v;
   };
@@ -90,9 +97,15 @@ async function show(request: Request) {
         set({ status: "loading", label: `Checking ${sel.value}…` });
         const domain = sel.value.split("@").pop() ?? "";
         const [mail, age] = await Promise.all([mailFor(domain), ageFor(domain)]);
-        const data = assessEmail(sel.value, mail, age);
+        // The domain doesn't exist: its age says nothing more.
+        const ageFailed = age === "failed" && mail !== "noSuchDomain";
+        const data = assessEmail(sel.value, mail, age === "failed" ? null : age);
         if (!data) return set({ status: "unknown", text: sel.value });
-        return set({ status: "email", data });
+        const missed = [
+          ...(mail === "unknown" ? ["whether the domain can receive mail"] : []),
+          ...(ageFailed ? ["how old the domain is"] : []),
+        ];
+        return set({ status: "email", data, missed });
       }
       case "ip":
         set({ status: "loading", label: `Looking up ${sel.value}…` });
@@ -148,7 +161,7 @@ onUnmounted(() => browser.storage.onChanged.removeListener(onChange));
 </script>
 
 <template>
-  <main aria-live="polite">
+  <main class="page" aria-live="polite">
     <section v-if="view.status === 'empty' && PASSPORT">
       <h1>Dotquad Passport</h1>
       <p class="quiet">
@@ -165,11 +178,14 @@ onUnmounted(() => browser.storage.onChanged.removeListener(onChange));
       </p>
     </section>
 
-    <p v-else-if="view.status === 'loading'" class="quiet" role="status">{{ view.label }}</p>
+    <section v-else-if="view.status === 'loading'">
+      <p class="quiet loading">{{ view.label }}</p>
+    </section>
 
     <section v-else-if="view.status === 'error'">
       <h1>That didn't work</h1>
       <p class="error" role="alert">{{ view.message }}</p>
+      <button type="button" class="btn again" @click="retry">Try again</button>
     </section>
 
     <section v-else-if="view.status === 'link'">
@@ -198,11 +214,20 @@ onUnmounted(() => browser.storage.onChanged.removeListener(onChange));
 
     <section v-else-if="view.status === 'email'">
       <p class="label">Is this email address safe?</p>
-      <h1 :class="view.data.level === 'ok' ? 'ok' : 'flag'">
+      <!-- "No warning signs" is only for a check that finished. -->
+      <h1 v-if="view.data.level === 'ok' && view.missed.length">Couldn't finish checking</h1>
+      <h1 v-else :class="view.data.level === 'ok' ? 'ok' : 'flag'">
         {{ EMAIL_VERDICT[view.data.level] }}
       </h1>
       <p class="mono small">{{ view.data.address }}</p>
-      <ul class="signals">
+      <div v-if="view.missed.length" class="missed">
+        <p>
+          Dotquad couldn't check {{ view.missed.join(", or ") }}, so a warning sign may be missing.
+          Be as careful as with any address you don't know.
+        </p>
+        <button type="button" class="btn" @click="retry">Try again</button>
+      </div>
+      <ul v-if="view.data.signals.length" class="signals">
         <li v-for="s in view.data.signals" :key="s.id" :class="EMAIL_CLASS[s.level]">
           <strong>{{ s.title }}</strong>
           <span class="quiet">{{ s.detail }}</span>
@@ -215,8 +240,8 @@ onUnmounted(() => browser.storage.onChanged.removeListener(onChange));
         </div>
       </dl>
       <p class="quiet">
-        Read in your browser. Only the domain went to Dotquad, for its mail servers and age. No
-        warning signs isn't a guarantee.
+        The address was read in your browser. Only its domain is sent to Dotquad, to check its mail
+        servers and age. No warning signs isn't a guarantee.
       </p>
       <a :href="links.whois(view.data.domain)" target="_blank" class="more"
         >WHOIS for {{ view.data.domain }} →</a
@@ -242,6 +267,14 @@ onUnmounted(() => browser.storage.onChanged.removeListener(onChange));
           <span class="quiet">{{ view.whois.age.detail }}</span>
         </li>
       </ul>
+      <div v-if="!view.whois || !view.dns" class="missed">
+        <p v-if="!view.whois">
+          Dotquad couldn't check who registered this domain or how old it is, so a warning may be
+          missing.
+        </p>
+        <p v-else>Dotquad couldn't read this domain's DNS records.</p>
+        <button type="button" class="btn" @click="retry">Try again</button>
+      </div>
       <dl v-if="view.dns" class="rows">
         <div v-if="view.dns.records.A.length">
           <dt>IPv4</dt>
@@ -304,7 +337,25 @@ onUnmounted(() => browser.storage.onChanged.removeListener(onChange));
 
 <style scoped>
 main {
+  max-width: 592px;
+  margin: 0 auto;
   padding: 16px;
+}
+.loading {
+  margin: 0;
+}
+.again {
+  margin-top: 12px;
+}
+.missed {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--muted-bg);
+  font-size: 13px;
+}
+.missed p {
+  margin: 0 0 10px;
 }
 h1 {
   margin: 0 0 6px;
@@ -345,7 +396,7 @@ h1.flag {
 }
 .signals li.danger strong,
 .signals li.warning strong {
-  color: var(--flag);
+  color: var(--flag-tint-text);
 }
 .signals li.good {
   background: var(--signal-tint);

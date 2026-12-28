@@ -7,14 +7,24 @@ import { placeName } from "../lib/site";
 const { lookup } = defineProps<{ lookup: Lookup }>();
 
 const place = computed(() => placeName(lookup.location));
+/** `relay` names the service, such as iCloud Private Relay (@dotquad/net's types don't have it yet). */
+const privacy = computed(
+  () => lookup.privacy as (NonNullable<Lookup["privacy"]> & { relay?: string | null }) | null,
+);
 const badge = computed(() => {
-  const p = lookup.privacy;
+  const p = privacy.value;
   if (!p) return null;
+  if (p.relay) return { text: p.relay, tone: "neutral" };
   if (p.tor) return { text: "Tor", tone: "flag" };
   if (p.vpn) return { text: "VPN", tone: "flag" };
   if (p.proxy) return { text: "Proxy", tone: "flag" };
   if (p.hosting) return { text: "Hosting", tone: "flag" };
   return null;
+});
+/** No badge has to mean one thing: say whether nothing was found or nothing was checked. */
+const plain = computed(() => {
+  if (!privacy.value) return "VPN not checked";
+  return badge.value ? null : "Not a known VPN or datacenter address";
 });
 </script>
 
@@ -25,6 +35,7 @@ const badge = computed(() => {
     <span v-if="lookup.network.asn" class="quiet mono"> · AS{{ lookup.network.asn }}</span>
     <span v-if="badge" class="badge" :class="badge.tone">{{ badge.text }}</span>
   </p>
+  <p v-if="plain" class="line quiet">{{ plain }}</p>
 </template>
 
 <style scoped>
